@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Students</h2>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name or email...">
+            <button class="btn btn-outline-primary"><i class="bi bi-search"></i></button>
+        </form>
+        <a class="btn btn-primary" href="{{ url_for('add_student') }}"><i class="bi bi-plus-lg"></i> Add Student</a>
+    </div>
+</div>
+
+<div class="card-soft">
+    {% if students %}
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Student</th><th>Email</th><th>Age</th><th>Courses</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar">{{ s.name[0]|upper }}</div>
+                            <span class="fw-semibold">{{ s.name }}</span>
+                        </div>
+                    </td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.age or "-" }}</td>
+                    <td><span class="badge text-bg-primary rounded-pill">{{ s.enrollments|length }}</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-warning" href="{{ url_for('edit_student', id=s.id) }}"><i class="bi bi-pencil"></i></a>
+                        <form method="post" action="{{ url_for('delete_student', id=s.id) }}" class="d-inline"
+                              onsubmit="return confirm('Delete this student? Their enrollments will be removed too.')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-people"></i>No students found.</div>
+    {% endif %}
+</div>
+{% endblock %}

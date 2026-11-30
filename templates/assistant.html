@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-robot text-primary"></i> EduBot</h2>
+</div>
+
+<div class="card-soft chat-card">
+    <div id="chatBox" class="chat-box">
+        <div class="bubble assistant">Hi! I'm EduBot. Ask me about your students, courses and enrollments, or ask me to enroll someone.</div>
+    </div>
+
+    <div class="chips mb-3">
+        <button type="button" class="btn btn-sm btn-outline-primary chip">How many students do we have?</button>
+        <button type="button" class="btn btn-sm btn-outline-primary chip">Which courses have no students?</button>
+        <button type="button" class="btn btn-sm btn-outline-primary chip">Which students are not enrolled in any course?</button>
+    </div>
+
+    <form id="chatForm" class="d-flex gap-2">
+        <input id="chatInput" type="text" class="form-control" placeholder="Ask EduBot anything..." autocomplete="off" required>
+        <button class="btn btn-primary"><i class="bi bi-send-fill"></i></button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const box = document.getElementById('chatBox');
+const form = document.getElementById('chatForm');
+const input = document.getElementById('chatInput');
+let history = [];
+
+function addBubble(role, text) {
+    const div = document.createElement('div');
+    div.className = 'bubble ' + role;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+}
+
+async function send(text) {
+    addBubble('user', text);
+    history.push({ role: 'user', content: text });
+    const pending = addBubble('assistant', 'Thinking...');
+    try {
+        const res = await fetch('{{ url_for("api_chat") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: history })
+        });
+        const data = await res.json();
+        pending.textContent = data.reply;
+        history.push({ role: 'assistant', content: data.reply });
+    } catch (err) {
+        pending.textContent = 'Network error. Please try again.';
+    }
+    box.scrollTop = box.scrollHeight;
+}
+
+form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    send(text);
+});
+
+document.querySelectorAll('.chip').forEach(function (btn) {
+    btn.addEventListener('click', function () { send(btn.textContent); });
+});
+</script>
+{% endblock %}

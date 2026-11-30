@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Enrollments</h2>
+</div>
+
+<div class="card-soft mb-4">
+    <h5 class="mb-3">Enroll a student in a course</h5>
+    {% if students and courses %}
+    <form method="post" action="{{ url_for('add_enrollment') }}" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label fw-semibold">Student</label>
+            <select name="student_id" class="form-select" required>
+                <option value="">Choose a student...</option>
+                {% for s in students %}
+                <option value="{{ s.id }}">{{ s.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label fw-semibold">Course</label>
+            <select name="course_id" class="form-select" required>
+                <option value="">Choose a course...</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Enroll</button>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-info-circle"></i>You need at least one student and one course first.</div>
+    {% endif %}
+</div>
+
+<div class="card-soft">
+    <h5 class="mb-3">All enrollments</h5>
+    {% if enrollments %}
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr><th>Student</th><th>Course</th><th>Enrolled on</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for e in enrollments %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar">{{ e.student.name[0]|upper }}</div>
+                            <span class="fw-semibold">{{ e.student.name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge text-bg-light border">{{ e.course.code }}</span> {{ e.course.name }}</td>
+                    <td>{{ e.enrolled_on.strftime('%d %b %Y') if e.enrolled_on else '-' }}</td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('delete_enrollment', id=e.id) }}" class="d-inline"
+                              onsubmit="return confirm('Remove this enrollment?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="bi bi-inbox"></i>No enrollments yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

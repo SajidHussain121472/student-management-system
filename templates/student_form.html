@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Student' if student else 'Add Student' }}</h2>
+</div>
+<div class="card-soft form-card">
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Full name</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input type="text" name="name" class="form-control" value="{{ student.name if student else '' }}" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" name="email" class="form-control" value="{{ student.email if student else '' }}" required>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Age</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                <input type="number" name="age" min="1" max="120" class="form-control" value="{{ student.age if student and student.age else '' }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Update' if student else 'Save' }}</button>
+        <a href="{{ url_for('students') }}" class="btn btn-light">Cancel</a>
+    </form>
+</div>
+{% endblock %}

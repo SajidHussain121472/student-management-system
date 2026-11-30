@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ 'Edit Course' if course else 'Add Course' }}</h2>
+</div>
+<div class="card-soft form-card">
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Course code (example: CS101)</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                <input type="text" name="code" class="form-control" value="{{ course.code if course else '' }}" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Course name</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-book"></i></span>
+                <input type="text" name="name" class="form-control" value="{{ course.name if course else '' }}" required>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label fw-semibold">Credits</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-star"></i></span>
+                <input type="number" name="credits" min="1" max="12" class="form-control" value="{{ course.credits if course and course.credits else '' }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">{{ 'Update' if course else 'Save' }}</button>
+        <a href="{{ url_for('courses') }}" class="btn btn-light">Cancel</a>
+    </form>
+</div>
+{% endblock %}

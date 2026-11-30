@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>Welcome to EduManage</h1>
+    <p>Manage students, courses and enrollments in one place.</p>
+    <a class="btn btn-light fw-semibold" href="{{ url_for('add_student') }}"><i class="bi bi-person-plus"></i> Add Student</a>
+    <a class="btn btn-outline-light fw-semibold" href="{{ url_for('enrollments') }}"><i class="bi bi-link-45deg"></i> Enroll Now</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon grad-1"><i class="bi bi-people-fill"></i></div>
+            <div><div class="stat-number">{{ total_students }}</div><div class="stat-label">Students</div></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon grad-2"><i class="bi bi-journal-bookmark-fill"></i></div>
+            <div><div class="stat-number">{{ total_courses }}</div><div class="stat-label">Courses</div></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="stat-icon grad-3"><i class="bi bi-link-45deg"></i></div>
+            <div><div class="stat-number">{{ total_enrollments }}</div><div class="stat-label">Enrollments</div></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card-soft h-100">
+            <h5 class="mb-3">Students per course</h5>
+            {% if labels %}
+            <canvas id="courseChart" height="140"></canvas>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-bar-chart"></i>Add a course to see the chart.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card-soft h-100">
+            <h5 class="mb-3">Recent enrollments</h5>
+            {% for e in recent %}
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="avatar">{{ e.student.name[0]|upper }}</div>
+                <div>
+                    <div class="fw-semibold">{{ e.student.name }}</div>
+                    <small class="text-muted">{{ e.course.code }} - {{ e.course.name }}</small>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state"><i class="bi bi-inbox"></i>No enrollments yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('courseChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels|tojson }},
+        datasets: [{
+            label: 'Students enrolled',
+            data: {{ counts|tojson }},
+            backgroundColor: '#6366f1',
+            borderRadius: 8
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}
